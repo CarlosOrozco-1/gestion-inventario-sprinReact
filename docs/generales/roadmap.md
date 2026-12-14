@@ -12,12 +12,12 @@
 
 ### Fase 11.1: Control de Acceso por Roles (ACL) — ✅ Completada
 - **Objetivo:** Matriz de accesos por rol (ADMIN / JEFE / AUXILIAR) centralizada en el frontend.
-- **Detalle:** Filtrado del menú lateral y protección de rutas por rol. Ver `docs/ACCESOS_ROLES_MODULOS.md`.
-- **Pendiente:** Reforzar endpoints del backend con `@PreAuthorize`.
+- **Detalle:** Filtrado del menú lateral y protección de rutas por rol. Ver `docs/arquitectura/accesos_roles_modulos.md`.
+- **Estado:** endpoints del backend reforzados con `@PreAuthorize` y validación de ajustes por rol en `MovimientoService`.
 
 ### Fase 24: Auditoría del Sistema — ✅ Completada
 - **Objetivo:** Bitácora inmutable que registra accesos al sistema (login), movimientos/ajustes, gestión de usuarios y exportaciones.
-- **Detalle:** Tabla `audit_logs` + servicio automático (`AuditService`) + `GET /api/auditoria`. Módulo `/auditoria` solo ADMIN. Ver `docs/diagramas/flujo_auditoria.md`.
+- **Detalle:** Tabla `audit_logs` + servicio automático (`AuditService`) + `GET /api/auditoria`. Módulo `/auditoria` para ADMIN y JEFE. Ver `docs/diagramas/flujo_auditoria.md`.
 
 ## Siguientes Fases
 

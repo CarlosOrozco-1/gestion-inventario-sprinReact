@@ -5,10 +5,12 @@ import ExportIconButton from '../components/ExportIconButton';
 import SearchableInsumoSelect, { type SearchableInsumoOption } from '../components/SearchableInsumoSelect';
 import { usePaginacion } from '../hooks/usePaginacion';
 import { btn } from '../utils/buttonStyles';
+import { useToastStore } from '../store/useToastStore';
 
 const TAMANIO_PAGINA = 10;
 
 export default function Reportes() {
+  const showToast = useToastStore((s: any) => s.showToast);
   const [movimientos, setMovimientos] = useState<any[]>([]);
   const [insumos, setInsumos] = useState<any[]>([]);
   const [catalogoItems, setCatalogoItems] = useState<any[]>([]);
@@ -132,7 +134,7 @@ export default function Reportes() {
     presentationId: string = trazaPresentationId
   ) => {
     if (!presentationId) {
-      alert('Selecciona una presentación');
+      showToast('Selecciona una presentación', 'error');
       return;
     }
 
@@ -194,7 +196,7 @@ export default function Reportes() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error(`Error exportando Kárdex a ${formato.toUpperCase()}`, error);
-      alert(`No se pudo exportar el Kárdex a ${formato.toUpperCase()}.`);
+      showToast(`No se pudo exportar el Kárdex a ${formato.toUpperCase()}.`, 'error');
     } finally {
       setExportandoTraza(null);
     }
@@ -219,7 +221,7 @@ export default function Reportes() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error exportando Excel', error);
-      alert('Ocurrió un error al generar el reporte.');
+      showToast('Ocurrió un error al generar el reporte.', 'error');
     }
   };
 
@@ -242,7 +244,7 @@ export default function Reportes() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error exportando PDF', error);
-      alert('Ocurrió un error al generar el reporte PDF.');
+      showToast('Ocurrió un error al generar el reporte PDF.', 'error');
     }
   };
 

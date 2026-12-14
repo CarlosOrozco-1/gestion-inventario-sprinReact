@@ -126,8 +126,12 @@ export default function Reportes() {
     });
   };
 
-  const buscarTraza = async (pagina = trazaPagina, tamanio = trazaSize) => {
-    if (!trazaPresentationId) {
+  const buscarTraza = async (
+    pagina = trazaPagina,
+    tamanio = trazaSize,
+    presentationId: string = trazaPresentationId
+  ) => {
+    if (!presentationId) {
       alert('Selecciona una presentación');
       return;
     }
@@ -135,7 +139,7 @@ export default function Reportes() {
     setTrazaCargando(true);
     try {
       const res = await api.get('/movimientos/paginado', {
-        params: { page: pagina, size: tamanio, presentationId: trazaPresentationId }
+        params: { page: pagina, size: tamanio, presentationId }
       });
       setTrazaMovimientos(res.data.content || []);
       setTrazaTotal(res.data.totalElements || 0);
@@ -143,17 +147,34 @@ export default function Reportes() {
       setTrazaPagina(pagina);
       setTrazaSize(tamanio);
 
-      try {
-        const pres = await api.get(`/presentations/${trazaPresentationId}`);
-        setTrazaStock(pres.data.stock ?? null);
-      } catch {
-        setTrazaStock(null);
-      }
+      // El catálogo jerárquico (/items) ya trae el stock de cada presentación,
+      // incluidas las inactivas. Antes se consultaba GET /presentations/{id},
+      // que no existe en el backend: el 404 se silenciaba y "Stock actual"
+      // nunca aparecía en pantalla.
+      const presentacion = catalogoItems
+        .flatMap((i: any) => i.presentations || [])
+        .find((p: any) => String(p.id) === String(presentationId));
+      setTrazaStock(presentacion?.stock ?? null);
     } catch (error) {
       console.error('Error cargando la trazabilidad del producto', error);
     } finally {
       setTrazaCargando(false);
     }
+  };
+
+  // Desde la vista por defecto (Existencias) el usuario ya está mirando el
+  // producto que le interesa. En vez de obligarlo a ir a Trazabilidad y
+  // buscarlo otra vez, este atajo precarga material + presentación y consulta
+  // el histórico de esa presentación en un solo clic.
+  const verTrazabilidad = (presentacion: any) => {
+    const id = String(presentacion.id);
+    const item = catalogoItems.find((i: any) =>
+      (i.presentations || []).some((p: any) => String(p.id) === id)
+    );
+    setTrazaItemId(item ? String(item.id) : '');
+    setTrazaPresentationId(id);
+    setTab('trazabilidad');
+    buscarTraza(0, trazaSize, id);
   };
 
   const exportarTrazabilidad = async (formato: 'excel' | 'pdf') => {
@@ -275,12 +296,13 @@ export default function Reportes() {
                   <th className="p-4 font-semibold">Tamaño</th>
                   <th className="p-4 font-semibold text-right">Stock</th>
                   <th className="p-4 font-semibold text-center">Mín / Máx</th>
+                  <th className="p-4 font-semibold text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {existenciasVisibles.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="p-8 text-center text-slate-400">
+                    <td colSpan={7} className="p-8 text-center text-slate-400">
                       {filtroExistencias.trim() ? 'No se encontraron coincidencias' : 'Sin existencias registradas'}
                     </td>
                   </tr>
@@ -309,6 +331,15 @@ export default function Reportes() {
                       </td>
                       <td className="p-4 text-center text-slate-500 text-sm">
                         {p.minStock ?? '—'} / {p.maxStock ?? '—'}
+                      </td>
+                      <td className="p-4 text-right">
+                        <button
+                          onClick={() => verTrazabilidad(p)}
+                          className={btn('fantasma', 'fila')}
+                          title={`Ver trazabilidad de ${p.item} (${p.presentation} ${p.size})`}
+                        >
+                          Trazabilidad
+                        </button>
                       </td>
                     </tr>
                   ))

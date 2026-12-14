@@ -64,7 +64,6 @@ describe('Reportes', () => {
         });
       }
       if (url === '/usuarios') return Promise.resolve({ data: [] });
-      if (url === '/presentations/22') return Promise.resolve({ data: { stock: 45 } });
       if (url === '/movimientos/paginado') {
         return paginaTrazabilidad(config?.params?.page ?? 0);
       }
@@ -106,6 +105,18 @@ describe('Reportes', () => {
     expect(await screen.findByRole('heading', { name: 'Existencias' })).toBeInTheDocument();
     expect(await screen.findByText('Guantes Nitrilo')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Exportar Excel' })).not.toBeInTheDocument();
+  });
+
+  it('abre la trazabilidad de la presentación desde la vista Existencias', async () => {
+    render(<Reportes />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Trazabilidad' }));
+
+    expect(await screen.findByText('Movimiento de prueba página 0')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Presentación' })).toHaveValue('22');
+
+    const request = apiMocks.get.mock.calls.find((call) => call[0] === '/movimientos/paginado');
+    expect((request as any[])[1].params).toEqual({ page: 0, size: 10, presentationId: '22' });
   });
 
   it('ubica las exportaciones del histórico global en el encabezado de resultados', async () => {
@@ -186,7 +197,6 @@ describe('Reportes', () => {
         return Promise.resolve({ data: [{ id: 7, name: 'Guantes Nitrilo', presentations: [{ id: 22, name: 'Caja', size: '100 unidades', stock: 45 }] }] });
       }
       if (url === '/usuarios') return Promise.resolve({ data: [] });
-      if (url === '/presentations/22') return Promise.resolve({ data: { stock: 45 } });
       if (url === '/movimientos/paginado') return paginaTrazabilidad(config?.params?.page ?? 0);
       throw new Error(`Endpoint inesperado: ${url}`);
     });

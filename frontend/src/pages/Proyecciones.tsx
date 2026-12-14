@@ -54,6 +54,10 @@ export default function Proyecciones() {
   }, []);
 
   const aplicarSugerencia = async (sugerencia: any) => {
+    const ok = window.confirm(
+      `Aplicar sugerencia a "${sugerencia.item}" (${sugerencia.presentation} ${sugerencia.size})?\n\nMínimo: ${sugerencia.currentMinStock} → ${sugerencia.suggestedMinStock}\nMáximo: ${sugerencia.currentMaxStock} → ${sugerencia.suggestedMaxStock}`
+    );
+    if (!ok) return;
     setAplicandoId(sugerencia.id);
     try {
       await api.put(`/presentations/${sugerencia.id}`, {
@@ -65,11 +69,12 @@ export default function Proyecciones() {
       });
       showToast(
         `Stock de "${sugerencia.item}" actualizado (${sugerencia.suggestedMinStock} – ${sugerencia.suggestedMaxStock}).`,
+        'success'
       );
       await Promise.all([fetchInsumos(), fetchSugerencias()]);
     } catch (err) {
       console.error("Error aplicando sugerencia", err);
-      alert("No se pudo aplicar la sugerencia de stock.");
+      showToast("No se pudo aplicar la sugerencia de stock.", 'error');
     } finally {
       setAplicandoId(null);
     }
@@ -118,7 +123,7 @@ export default function Proyecciones() {
 
   const handleExport = async (format: "pdf" | "excel") => {
     if (proyeccionesData.length === 0) {
-      alert("No hay datos para exportar.");
+      showToast("No hay datos para exportar.", 'error');
       return;
     }
 
@@ -146,9 +151,7 @@ export default function Proyecciones() {
       window.URL.revokeObjectURL(url);
     } catch (error) {
       console.error(`Error exportando ${format}`, error);
-      alert(
-        `Ocurrió un error al generar el reporte en ${format.toUpperCase()}.`,
-      );
+      showToast(`Ocurrió un error al generar el reporte en ${format.toUpperCase()}.`, 'error');
     }
   };
 

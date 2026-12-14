@@ -5,6 +5,7 @@ import {
 } from 'recharts';
 import api from '../api/axios';
 import Paginacion from '../components/Paginacion';
+import { useToastStore } from '../store/useToastStore';
 
 // Estado de disponibilidad (semáforo) de un insumo dentro de su rango [min, max].
 // Criterios (regla de negocio, ver AGENTS.md):
@@ -24,7 +25,9 @@ const disponibilidad = (stock: number, minStock: number, maxStock: number) => {
 const ALERTAS_POR_PAGINA = 5;
 
 export default function Dashboard() {
+  const { showToast } = useToastStore((s: any) => s.showToast);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [insumos, setInsumos] = useState<any[]>([]);
   const [movimientos, setMovimientos] = useState<any[]>([]);
   const [paginaAlertas, setPaginaAlertas] = useState(0);
@@ -38,8 +41,9 @@ export default function Dashboard() {
         ]);
         setInsumos(resInsumos.data);
         setMovimientos(resMovs.data);
-      } catch (error) {
-        console.error('Error cargando datos del dashboard', error);
+      } catch (error: any) {
+        setError('No se pudieron cargar los datos. Verifica la conexión o recarga la página.');
+        showToast('Error cargando dashboard', 'error');
       } finally {
         setLoading(false);
       }
@@ -51,6 +55,28 @@ export default function Dashboard() {
     return (
       <div className="flex items-center justify-center h-[70vh]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-container flex flex-col items-center justify-center min-h-screen bg-slate-50">
+        <div className="bg-white rounded-2xl shadow-xl p-8 text-center max-w-md animate-in fade-in duration-300">
+          <div className="w-16 h-16 rounded-2xl bg-rose-50 mx-auto mb-4">
+            <svg className="w-8 h-8 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002-2m10 0V9a2 2 0 00-2-2M10 7l3 3m5-3a2 2 0 012 2v6a2 2 0 01-2 2h-6a2 2 0 01-2-2v-6a2 2 0 012-2m7.568 17.082a2.25 2.25 0 01.134-.568l1.757-2.163L18.183 14l-5.857 5.06a2.25 2.25 0 01-.58.285l-2.195 3.527a2.25 2.25 0 01-.95.58L15 21l1.183-5.06a2.25 2.25 0 01-.03-.343z" />
+            </svg>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">Error al cargar el panel</h2>
+          <p className="text-slate-500 mb-6">No se pudieron cargar los datos del panel de control. Por favor, inténtalo de nuevo.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-4 inline-block px-6 py-2.5 bg-brand-600 text-white rounded-xl font-medium transition-colors hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:ring-offset-2"
+          >
+            Reintentar
+          </button>
+        </div>
       </div>
     );
   }

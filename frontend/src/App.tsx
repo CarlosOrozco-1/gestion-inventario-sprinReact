@@ -51,6 +51,8 @@ function App() {
             </Route>
           </Route>
         </Route>
+        {/* Ruta 404 */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );

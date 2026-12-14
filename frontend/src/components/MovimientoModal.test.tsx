@@ -62,6 +62,20 @@ describe('MovimientoModal (registro de entradas y salidas)', () => {
     expect(screen.getByText('12 uds')).toBeInTheDocument();
   });
 
+  it('abre directamente en Salida cuando Movimientos lo preselecciona', async () => {
+    const user = userEvent.setup();
+    renderModal({ preSelectedType: 'SALIDA' });
+
+    expect(screen.getByRole('button', { name: /Salida/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Entrada/i })).toHaveAttribute('aria-pressed', 'false');
+
+    await seleccionarInsumo(user);
+    await user.type(screen.getByRole('spinbutton'), '4');
+
+    // Salida preseleccionada: 8 - 4.
+    expect(screen.getByText('4 uds')).toBeInTheDocument();
+  });
+
   it('advierte cuando la salida supera el stock disponible', async () => {
     const user = userEvent.setup();
     renderModal();

@@ -13,7 +13,7 @@ export default function Movimientos() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [scannedPresentation, setScannedPresentation] = useState<any>(null);
-  const [preselectedType, setPreselectedType] = useState<string | null>(null);
+  const [preselectedType, setPreselectedType] = useState<'ENTRADA' | 'SALIDA' | null>(null);
   const [showNoAuth, setShowNoAuth] = useState(false);
 
   const showToast = useToastStore((s: any) => s.showToast);
@@ -59,7 +59,7 @@ export default function Movimientos() {
     }
   };
 
-  const abrirMovimiento = (tipo: string) => {
+  const abrirMovimiento = (tipo: 'ENTRADA' | 'SALIDA') => {
     setScannedPresentation(null);
     setPreselectedType(tipo);
     setIsModalOpen(true);
@@ -82,6 +82,7 @@ export default function Movimientos() {
           onSave={handleSave}
           insumos={insumosList}
           preSelectedPresentation={scannedPresentation}
+          preSelectedType={preselectedType}
         />
       )}
       <QrScanner

@@ -907,6 +907,26 @@ una **mayúscula**, una **minúscula**, un **número** y un **carácter especial
 
 ---
 
+## 20. UX: sustituir `alert()` por Toast y confirmaciones de acciones destructivas (2026-12-13)
+
+**Naturaleza:** Mejora de UX y consistencia visual.
+
+### Cambios
+- **Reportes (`frontend/src/pages/Reportes.tsx`)**: los 6 `alert()` reemplazados por `useToastStore` (`showToast`). Se usa `Toast` del shell global (ya renderizado en `App.tsx` vía `Layout`/store), sin volver a renderizar el componente localmente.
+- **Proyecciones (`frontend/src/pages/Proyecciones.tsx`)**: los `alert()` de exportación y de error al aplicar sugerencia pasan a `showToast(..., 'error'|'success')`. Antes de aplicar una sugerencia de stock se pide confirmación con `window.confirm` (detalle con mínimo/máximo actual → sugerido).
+- **Usuarios (`frontend/src/pages/Usuarios.tsx`)**: `alert('Error cambiando estado del usuario')` → `showToast(..., 'error')`; al activar/suspender se muestra `showToast` de éxito y se añade `window.confirm` con el nombre del usuario antes de llamar al API.
+
+### Archivos afectados
+- `frontend/src/pages/Reportes.tsx`
+- `frontend/src/pages/Proyecciones.tsx`
+- `frontend/src/pages/Usuarios.tsx`
+
+### Notas
+- Quedan pendientes otros `alert()` fuera de estas tres páginas (si existen) y mejoras adicionales listadas en la siguiente sección (login, estados de error, 404, etc.).
+- `Toast` sigue siendo el patrón actual (`useToastStore`). El refuerzo de accesibilidad (`aria-live`) queda como mejora futura.
+
+---
+
 ## 19b. Análisis del catálogo (Insumos): hallazgos para implementar
 
 **Fecha de propuesta:** 2026-11-19

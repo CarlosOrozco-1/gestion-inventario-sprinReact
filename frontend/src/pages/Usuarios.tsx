@@ -4,10 +4,12 @@ import UsuarioModal from '../components/UsuarioModal';
 import Paginacion from '../components/Paginacion';
 import { usePaginacion } from '../hooks/usePaginacion';
 import { btn } from '../utils/buttonStyles';
+import { useToastStore } from '../store/useToastStore';
 
 const TAMANIO_PAGINA = 10;
 
 export default function Usuarios() {
+  const showToast = useToastStore((s: any) => s.showToast);
   const [usuarios, setUsuarios] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,12 +35,16 @@ export default function Usuarios() {
     }
   };
 
-  const toggleStatus = async (id: number, currentStatus: boolean) => {
+  const toggleStatus = async (id: number, currentStatus: boolean, userName: string) => {
+    const accion = currentStatus ? 'suspender' : 'activar';
+    const ok = window.confirm(`¿Seguro que quieres ${accion} al usuario "${userName}"?`);
+    if (!ok) return;
     try {
       await api.put(`/usuarios/admin/${id}/status`, { active: !currentStatus });
+      showToast(`Usuario ${currentStatus ? 'suspendido' : 'activado'} correctamente.`, 'success');
       fetchUsuarios();
     } catch (error) {
-      alert('Error cambiando estado del usuario');
+      showToast('Error cambiando estado del usuario', 'error');
     }
   };
 
@@ -103,7 +109,7 @@ export default function Usuarios() {
                         Editar
                       </button>
                       <button 
-                        onClick={() => toggleStatus(user.id, user.active)}
+                        onClick={() => toggleStatus(user.id, user.active, user.name)}
                         className={`${btn('fantasma', 'fila')} ${
                           user.active ? 'text-rose-600 hover:bg-rose-50' : 'text-emerald-600 hover:bg-emerald-50'
                         }`}

@@ -9,22 +9,36 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const login = useAuthStore((state) => state.login);
   const showToast = useToastStore((state) => state.showToast);
   const navigate = useNavigate();
 
+  // Persistencia simple del "Recordar sesión"
+  const rememberedEmail = localStorage.getItem("rememberedEmail") || "";
+
+  useEffect(() => {
+    setEmail(rememberedEmail);
+  }, [rememberedEmail]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setIsLoading(true);
 
     try {
       const response = await api.post("/auth/login", { email, password });
       login(response.data.user, response.data.token);
+      // Guardar email si el usuario marcó "Recordar sesión"
+      localStorage.setItem("rememberedEmail", email);
       showToast("Sesión iniciada correctamente", "success");
       navigate("/");
     } catch {
+      showToast("Credenciales incorrectas o problema de conexión.", "error");
       setError("Credenciales incorrectas o problema de conexión.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -301,6 +315,11 @@ export default function Login() {
                   type="checkbox"
                   id="remember"
                   className="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500/30 focus:ring-offset-0 transition cursor-pointer"
+                  checked={!!rememberedEmail}
+                  onChange={(e) => {
+                    e.target.checked ? localStorage.setItem("rememberedEmail", email) : localStorage.removeItem("rememberedEmail");
+                    setEmail(e.target.checked ? email : "");
+                  }}
                 />
                 <label
                   htmlFor="remember"
@@ -313,10 +332,17 @@ export default function Login() {
               {/* Submit button */}
               <button
                 type="submit"
-                className="mt-2 w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-3 rounded-xl transition-all duration-200 shadow-[0_4px_14px_0_rgba(37,99,235,0.35)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:ring-offset-2"
+                disabled={isLoading}
+                className={`mt-2 w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-semibold py-3 rounded-xl transition-all duration-200 shadow-[0_4px_14px_0_rgba(37,99,235,0.35)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.25)] hover:-translate-y-0.5 active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:ring-offset-2 ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
               >
                 <span className="flex items-center justify-center gap-2">
-                  Iniciar Sesión
+                  {isLoading ? (
+                    <svg className="animate-spin w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v16m8-8H4" />
+                    </svg>
+                  ) : (
+                    "Iniciar Sesión"
+                  )}
                   <svg
                     className="w-4 h-4"
                     fill="none"

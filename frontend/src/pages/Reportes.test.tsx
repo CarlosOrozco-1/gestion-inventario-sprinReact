@@ -90,6 +90,7 @@ describe('Reportes', () => {
       return getBase?.(url, config);
     });
     render(<Reportes />);
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico global con filtros' }));
 
     const insumo = screen.getByRole('combobox', { name: 'Insumo' });
     fireEvent.change(insumo, { target: { value: 'Guantes' } });
@@ -99,8 +100,17 @@ describe('Reportes', () => {
     expect(screen.queryByText('Mascarilla', { selector: 'td' })).not.toBeInTheDocument();
   });
 
+  it('abre el Kárdex en la pestaña Existencias por defecto', async () => {
+    render(<Reportes />);
+
+    expect(await screen.findByRole('heading', { name: 'Existencias' })).toBeInTheDocument();
+    expect(await screen.findByText('Guantes Nitrilo')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exportar Excel' })).not.toBeInTheDocument();
+  });
+
   it('ubica las exportaciones del histórico global en el encabezado de resultados', async () => {
     render(<Reportes />);
+    fireEvent.click(screen.getByRole('button', { name: 'Histórico global con filtros' }));
 
     const encabezado = (await screen.findByRole('heading', { name: 'Resultados' })).parentElement;
     expect(encabezado).not.toBeNull();

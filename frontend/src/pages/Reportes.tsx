@@ -14,7 +14,8 @@ export default function Reportes() {
   const [catalogoItems, setCatalogoItems] = useState<any[]>([]);
   const [usuarios, setUsuarios] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'reportes' | 'trazabilidad' | 'existencias'>('reportes');
+  // Existencias es la vista inicial del Kárdex: es la consulta más frecuente.
+  const [tab, setTab] = useState<'reportes' | 'trazabilidad' | 'existencias'>('existencias');
 
   const [trazaPresentationId, setTrazaPresentationId] = useState<string>('');
   const [trazaItemId, setTrazaItemId] = useState<string>('');

@@ -48,6 +48,15 @@ describe('Movimientos', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/reportes');
   });
 
+  it('abre el modal de registro en Salida al elegir la tarjeta Salida', async () => {
+    renderMovimientos();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Salida Registrar egreso/ }));
+
+    expect(screen.getByRole('heading', { name: 'Registrar Movimiento' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salida', pressed: true })).toBeInTheDocument();
+  });
+
   it('carga los insumos para registrar movimientos sin solicitar un Kárdex paginado desde esta pantalla', async () => {
     renderMovimientos();
 

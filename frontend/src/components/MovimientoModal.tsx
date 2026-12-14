@@ -11,12 +11,15 @@ interface Props {
   onSave: (message?: string) => void;
   insumos: any[];
   preSelectedPresentation?: any;
+  /** Tipo con el que abre el modal (la tarjeta Entrada/Salida de Movimientos). */
+  preSelectedType?: 'ENTRADA' | 'SALIDA' | null;
 }
 
-export default function MovimientoModal({ isOpen, onClose, onSave, insumos, preSelectedPresentation }: Props) {
+export default function MovimientoModal({ isOpen, onClose, onSave, insumos, preSelectedPresentation, preSelectedType }: Props) {
+  const tipoInicial: 'ENTRADA' | 'SALIDA' = preSelectedType === 'SALIDA' ? 'SALIDA' : 'ENTRADA';
   const [formData, setFormData] = useState({
     presentationId: '',
-    type: 'ENTRADA',
+    type: tipoInicial,
     quantity: '',
     detail: ''
   });
@@ -28,14 +31,14 @@ export default function MovimientoModal({ isOpen, onClose, onSave, insumos, preS
     if (isOpen) {
       setFormData({
         presentationId: preSelectedPresentation?.id || '',
-        type: 'ENTRADA',
+        type: tipoInicial,
         quantity: '',
         detail: ''
       });
       setError('');
       setShowConfirm(false);
     }
-  }, [isOpen, preSelectedPresentation]);
+  }, [isOpen, preSelectedPresentation, tipoInicial]);
 
   const selected = insumos.find((i: any) => String(i.id) === String(formData.presentationId));
 

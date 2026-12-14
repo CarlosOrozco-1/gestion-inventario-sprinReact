@@ -49,6 +49,23 @@ api.interceptors.response.use(
             }
         }
 
+        // Sesion expirada o token invalido: el backend responde 401. Limpiamos
+        // la sesion local y volvemos al login, en vez de dejar la app mostrando
+        // errores en cada pantalla. Se excluyen /auth/* para que un login con
+        // credenciales incorrectas muestre su mensaje normal.
+        const status = error?.response?.status;
+        const url: string = error?.config?.url ?? "";
+        const esRutaAuth = url.includes("/auth/");
+
+        if (status === 401 && !esRutaAuth) {
+            const teniaToken = !!localStorage.getItem("token");
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            if (teniaToken && !window.location.pathname.startsWith("/login")) {
+                window.location.assign("/login");
+            }
+        }
+
         return Promise.reject(error);
     }
 );

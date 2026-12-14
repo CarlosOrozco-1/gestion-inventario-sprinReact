@@ -921,6 +921,9 @@ una **mayúscula**, una **minúscula**, un **número** y un **carácter especial
 - `frontend/src/pages/Proyecciones.tsx`
 - `frontend/src/pages/Usuarios.tsx`
 
+### Ajuste posterior (2026-12-13)
+- `Proyecciones.tsx`: el botón **Aplicar** abre un modal de confirmación (`ConfirmModal`, variante `danger`) con el detalle del cambio (mín/máx actual → sugerido). Solo al confirmar se ejecuta el `PUT` a `/presentations/{id}` y después se muestra el `Toast` de éxito; al cancelar no ocurre nada. El texto del éxito se aclara a “Límites de stock actualizados para … (min–max)”.
+
 ### Notas
 - Quedan pendientes otros `alert()` fuera de estas tres páginas (si existen) y mejoras adicionales listadas en la siguiente sección (login, estados de error, 404, etc.).
 - `Toast` sigue siendo el patrón actual (`useToastStore`). El refuerzo de accesibilidad (`aria-live`) queda como mejora futura.

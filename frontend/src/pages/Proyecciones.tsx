@@ -7,6 +7,7 @@ import { useToastStore } from "../store/useToastStore";
 import { getRol } from "../access";
 import Paginacion from "../components/Paginacion";
 import { usePaginacion } from "../hooks/usePaginacion";
+import ConfirmModal from "../components/ConfirmModal";
 
 const TAMANIO_PAGINA = 10;
 
@@ -23,6 +24,7 @@ export default function Proyecciones() {
   const [sugerencias, setSugerencias] = useState<any[]>([]);
   const [sugerenciasLoading, setSugerenciasLoading] = useState(true);
   const [aplicandoId, setAplicandoId] = useState<number | null>(null);
+  const [pendienteSugerencia, setPendienteSugerencia] = useState<any | null>(null);
 
   const showToast = useToastStore((s: any) => s.showToast);
 
@@ -53,11 +55,14 @@ export default function Proyecciones() {
     fetchSugerencias();
   }, []);
 
-  const aplicarSugerencia = async (sugerencia: any) => {
-    const ok = window.confirm(
-      `Aplicar sugerencia a "${sugerencia.item}" (${sugerencia.presentation} ${sugerencia.size})?\n\nMínimo: ${sugerencia.currentMinStock} → ${sugerencia.suggestedMinStock}\nMáximo: ${sugerencia.currentMaxStock} → ${sugerencia.suggestedMaxStock}`
-    );
-    if (!ok) return;
+  const solicitarAplicarSugerencia = (sugerencia: any) => {
+    setPendienteSugerencia(sugerencia);
+  };
+
+  const confirmarAplicarSugerencia = async () => {
+    const sugerencia = pendienteSugerencia;
+    if (!sugerencia) return;
+    setPendienteSugerencia(null);
     setAplicandoId(sugerencia.id);
     try {
       await api.put(`/presentations/${sugerencia.id}`, {
@@ -68,7 +73,7 @@ export default function Proyecciones() {
         estimatedCost: sugerencia.estimatedCost ?? 0,
       });
       showToast(
-        `Stock de "${sugerencia.item}" actualizado (${sugerencia.suggestedMinStock} – ${sugerencia.suggestedMaxStock}).`,
+        `Límites de stock actualizados para "${sugerencia.item}" (${sugerencia.suggestedMinStock}–${sugerencia.suggestedMaxStock}).`,
         'success'
       );
       await Promise.all([fetchInsumos(), fetchSugerencias()]);
@@ -428,7 +433,7 @@ export default function Proyecciones() {
                       <td className="p-4 text-center">
                         {puedeAplicar && cambios && sug.differs ? (
                           <button
-                            onClick={() => aplicarSugerencia(sug)}
+                            onClick={() => solicitarAplicarSugerencia(sug)}
                             disabled={aplicandoId === sug.id}
                             className={btn('primario', 'fila')}
                           >
@@ -457,6 +462,23 @@ export default function Proyecciones() {
           etiqueta="sugerencias"
         />
       </div>
+      {pendienteSugerencia && (
+        <ConfirmModal
+          isOpen={!!pendienteSugerencia}
+          title="Confirmar aplicación de sugerencia"
+          message={
+            `Vas a actualizar los límites de reposición de "${pendienteSugerencia.item}" (${pendienteSugerencia.presentation} ${pendienteSugerencia.size}).\n\n` +
+            `Mínimo: ${pendienteSugerencia.currentMinStock} → ${pendienteSugerencia.suggestedMinStock}\n` +
+            `Máximo: ${pendienteSugerencia.currentMaxStock} → ${pendienteSugerencia.suggestedMaxStock}\n\n` +
+            `¿Confirmas que deseas aplicar este cambio?`
+          }
+          variant="danger"
+          confirmText="Aplicar cambio"
+          cancelText="Cancelar"
+          onConfirm={confirmarAplicarSugerencia}
+          onCancel={() => setPendienteSugerencia(null)}
+        />
+      )}
     </div>
   );
 }
